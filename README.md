@@ -46,6 +46,7 @@ browser_viewport { preset: "phone" }      -> re-render at 390×844
 | `browser_navigate` | Open a URL in a new tab, or navigate an existing one. |
 | `browser_viewport` | Read or change the tab's viewport size: `auto`, `phone` (390×844), `tablet` (834×1112), `desktop` (1280×800) or `custom`. The page reflows for real, so its own responsive breakpoints apply. Omit `tabId` to target the only mounted tab; the read always reports the tab it resolved. `custom` appears only for the `custom` preset. |
 | `browser_close` | Close one tab of this Session, so tabs opened while investigating something can be cleaned up. Closure is confirmed before the call reports success. |
+| `browser_focus` | Switch the right Sidebar to a browser tab of this Session: make it the active, visible tab the user sees (expanding the Sidebar if it is collapsed). Layout only — it does not navigate or reload. Requires the Conversation to be on screen. |
 | `browser_eval` | Run JavaScript in the page — the only way to read layout geometry (`getBoundingClientRect`, `scrollHeight`, `getComputedStyle`). **Always listed; refuses until `enableEval: true`** (see configuration), so the capability is discoverable instead of unguessable. An expression returns its value; a statement body returns what it explicitly `return`s. |
 
 A typical loop:

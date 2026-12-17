@@ -76,7 +76,7 @@ async function main() {
   for (let attempt = 0; attempt < 50 && tools.length === 0; attempt++) {
     await new Promise((resolve) => setTimeout(resolve, 10))
   }
-  check('and registers its tools', tools.length === 8, tools.map((tool) => tool.name))
+  check('and registers its tools', tools.length === 9, tools.map((tool) => tool.name))
 
   console.log(failures === 0 ? '\nALL REAL-RUNTIME CHECKS PASSED' : `\n${failures} FAILURES`)
   process.exit(failures === 0 ? 0 : 1)
