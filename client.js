@@ -2216,6 +2216,43 @@ window.__ModuleLoader__.load({
       }
 
       /**
+       * Make one browser tab the visible, active tab of this Session's right
+       * Sidebar. This is a recorded layout operation, not a navigation: it does
+       * not reload the page. The Conversation must be the one on screen, since
+       * the sidebarRight layout operations act on the mounted Session only.
+       * @param sessionId - owning Session.
+       * @param tabId - the browser tab to focus.
+       * @returns `{ tabId, active }`.
+       */
+      async focusTab(sessionId, tabId) {
+        if (!this.inventory(sessionId).some((tab) => tab.tabId === tabId)) {
+          throw new Error(`no browser tab "${tabId}" in this Session. Call browser_tabs to list them.`)
+        }
+        const sidebar = this.ctx.sidebarRight
+        const onScreen = sidebar?.mounted?.getSnapshot?.()
+        if (onScreen !== sessionId) {
+          throw new Error(
+            'this tab can only be focused while its Conversation is on screen: ' +
+              'open this Conversation, then retry.',
+          )
+        }
+        try {
+          // A focus on a collapsed Sidebar would only move the selection out of
+          // sight. Expand first so the user actually sees the chosen tab.
+          if (typeof sidebar.isExpanded === 'function' && !sidebar.isExpanded()) sidebar.toggleExpanded()
+          sidebar.focus(tabId)
+        } catch (error) {
+          const reason = error instanceof Error ? error.message : String(error)
+          throw new Error(`the tab could not be focused: ${reason}`)
+        }
+        const until = Date.now() + 1000
+        while (Date.now() < until && this.activeTabId(sessionId) !== tabId) {
+          await new Promise((resolve) => setTimeout(resolve, 25))
+        }
+        return { tabId, active: this.activeTabId(sessionId) === tabId }
+      }
+
+      /**
        * Close one tab and confirm it is gone.
        *
        * `closeIn` is a silent no-op for a Session whose store was never adopted,
@@ -2864,6 +2901,17 @@ window.__ModuleLoader__.load({
               },
               outputSchema: ANY_OUTPUT,
             },
+            {
+              name: 'focusTab',
+              description: 'Make one browser tab the visible, active tab in this Session\'s right Sidebar.',
+              inputSchema: {
+                type: 'object',
+                properties: { tabId: TAB_ID },
+                required: ['tabId'],
+                additionalProperties: false,
+              },
+              outputSchema: ANY_OUTPUT,
+            },
           ],
         },
         async query(method, input, context) {
@@ -2881,6 +2929,13 @@ window.__ModuleLoader__.load({
               throw new Error('closing a tab needs its tabId; call browser_tabs to list them')
             }
             return await driver.closeTab(sessionId, tabId)
+          }
+          if (method === 'focusTab') {
+            const tabId = typeof args.tabId === 'string' && args.tabId !== '' ? args.tabId : undefined
+            if (tabId === undefined) {
+              throw new Error('focusing a tab needs its tabId; call browser_tabs to list them')
+            }
+            return await driver.focusTab(sessionId, tabId)
           }
           if (method === 'getViewport') {
             return await viewport.describe(sessionId, resolveViewportTab(driver, sessionId, args.tabId))

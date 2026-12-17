@@ -77,7 +77,7 @@ async function main() {
   const absent = await load({})
   check(
     'loads and registers every tool when browserUse is absent',
-    absent.tools.length === 8,
+    absent.tools.length === 9,
     absent.tools.map((tool) => tool.name),
   )
   check('no error is reported when the service is simply absent', absent.errors.length === 0, absent.errors)
@@ -99,7 +99,7 @@ async function main() {
   })
   check('the provider slot is claimed exactly once', claims.length === 1, claims)
   check('the claim is made under the plugin name', claims[0] === 'dsh-agent-browser', claims)
-  check('tools still register when the claim succeeds', present.tools.length === 8, present.tools.length)
+  check('tools still register when the claim succeeds', present.tools.length === 9, present.tools.length)
   check('a successful claim reports nothing', present.errors.length === 0, present.errors)
 
   // --- 3. rejected: a lost race must not disable the tools ----------------
@@ -110,7 +110,7 @@ async function main() {
       },
     },
   })
-  check('tools still register when the claim is rejected', rejected.tools.length === 8, rejected.tools.length)
+  check('tools still register when the claim is rejected', rejected.tools.length === 9, rejected.tools.length)
   check('the rejection is reported', rejected.errors.length === 1, rejected.errors)
   check(
     'the report names the slot and keeps the tools usable',

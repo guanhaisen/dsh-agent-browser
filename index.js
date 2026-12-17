@@ -744,6 +744,44 @@ function apply(ctx, config) {
       'dsh-agent-browser: browser_close',
     )
 
+    // Bring a tab the user should see to the front of the right Sidebar. This
+    // is a layout operation (the same `sidebarRight.focus` the tab strip uses
+    // when it is clicked), not a navigation: it never reloads or changes the
+    // page, and it only works while the calling Conversation is on screen.
+    scope.effect(
+      () =>
+        tools.register({
+          name: 'browser_focus',
+          description:
+            'Switch the right Sidebar to a browser tab from this Session: make it the active, visible tab the user sees (expanding the Sidebar if it is collapsed). Use this when the user asks to switch to a tab or needs to look at one. This only changes which tab is shown; it does not navigate, reload, or read the page. The Conversation must be on screen. Returns the tabId and whether the app reports it active.',
+          parameters: {
+            type: 'object',
+            properties: { tabId: TAB_ID_PARAM },
+            required: ['tabId'],
+            additionalProperties: false,
+          },
+          output: {
+            schema: {
+              type: 'object',
+              properties: {
+                tabId: { type: 'string' },
+                active: { type: 'boolean' },
+              },
+              required: ['tabId', 'active'],
+              additionalProperties: false,
+            },
+            render: renderResult('Focus browser tab'),
+          },
+          presentCall: presentCall('Focus browser tab'),
+          async execute(args, exec) {
+            const input = {}
+            if (typeof args.tabId === 'string' && args.tabId !== '') input.tabId = args.tabId
+            return await callProvider(ctx, requireAgent(exec), exec.signal, 'focusTab', input)
+          },
+        }),
+      'dsh-agent-browser: browser_focus',
+    )
+
     // `browser_eval` runs arbitrary script in the page, so it stays off unless a
     // deployment opts in — but the TOOL is registered either way, and when the
     // switch is off it refuses instead of being absent.
